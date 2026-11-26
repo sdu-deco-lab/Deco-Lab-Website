@@ -93,11 +93,27 @@
         <span class="section-label" data-en="Output" data-da="Output">Output</span>
         <h1 data-en="Publications" data-da="Publikationer">Publications</h1>
         <p class="section-desc"
-           data-en="Our peer-reviewed research. Add entries to the shared Google Sheet to update this list."
-           data-da="Vores fagfællebedømte forskning. Tilføj poster til det delte Google Sheet for at opdatere listen.">
-          Our peer-reviewed research.
+           data-en="Our peer-reviewed research, and the theses written by students in the lab."
+           data-da="Vores fagfællebedømte forskning og de afhandlinger, studerende i laboratoriet har skrevet.">
+          Our peer-reviewed research, and the theses written by students in the lab.
         </p>
       </div>
+
+      <!-- Papers / Theses tabs. script.js (section 14) switches the
+           panels; "#theses" in the URL opens the Theses tab directly.
+           Both panels stay in the HTML, so crawlers see everything. -->
+      <div class="output-tabs" role="tablist" aria-label="Publications and theses">
+        <button class="output-tab active" role="tab" id="tab-papers" aria-controls="panel-papers" aria-selected="true" data-tab="papers">
+          <span data-en="Papers" data-da="Artikler">Papers</span>
+          <span class="output-tab-count" id="count-papers"></span>
+        </button>
+        <button class="output-tab" role="tab" id="tab-theses" aria-controls="theses" aria-selected="false" tabindex="-1" data-tab="theses">
+          <span data-en="Theses" data-da="Afhandlinger">Theses</span>
+          <span class="output-tab-count" id="count-theses"></span>
+        </button>
+      </div>
+
+      <div class="output-panel" id="panel-papers" role="tabpanel" aria-labelledby="tab-papers">
 
       <!-- Filter buttons -->
       <div class="pub-filter-bar fade-in">
@@ -287,6 +303,30 @@
         <p>This list loads with JavaScript. Please enable JavaScript, or contact
           <a href="mailto:mtmo@mmmi.sdu.dk">mtmo@mmmi.sdu.dk</a> for a list of our publications.</p>
       </noscript>
+      </div>
+
+      <!-- ── THESES panel ── -->
+      <div class="output-panel" id="theses" role="tabpanel" aria-labelledby="tab-theses" hidden>
+      <h2 class="sr-only" data-en="Theses" data-da="Afhandlinger">Theses</h2>
+
+      <!-- Filter buttons -->
+      <div class="pub-filter-bar fade-in">
+        <button class="thesis-filter-btn active" data-filter="all"      data-en="All"      data-da="Alle">All</button>
+        <button class="thesis-filter-btn"         data-filter="bachelor" data-en="Bachelor" data-da="Bachelor">Bachelor</button>
+        <button class="thesis-filter-btn"         data-filter="master"   data-en="Master"   data-da="Kandidat">Master</button>
+        <button class="thesis-filter-btn"         data-filter="phd"      data-en="PhD"      data-da="Ph.d.">PhD</button>
+      </div>
+
+      <!-- Thesis list: rendered by script.js (section 13) from a
+           shared Google Sheet, and pre-rendered daily by
+           scripts/build-content.mjs between the SSR markers below. -->
+      <div class="pub-list" id="thesis-list" role="list" aria-label="Theses list"><!-- SSR:START:thesis-list -->
+
+        <div class="pub-empty" role="status">
+          <p>No theses listed yet.</p>
+        </div>
+        <!-- SSR:END:thesis-list --></div>
+      </div>
     </div>
   </section>
 

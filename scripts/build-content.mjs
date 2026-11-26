@@ -2,7 +2,7 @@
 /* ============================================================
    DECO Lab · scripts/build-content.mjs
    ============================================================
-   Fetches the three public Google Sheets (Publications, Openings,
+   Fetches the public Google Sheets (Publications, Theses, Openings,
    Tools & Events) and bakes their current content as static HTML
    into publications.html / openings.html / tools-events.html,
    between the <!-- SSR:START:<id> / SSR:END:<id> --> markers in
@@ -33,6 +33,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLICATIONS_SHEET_ID = '1cxf-A2i6YgPBAwZ9L_K7ES4rKDCvmp8ckpk28g_pDec';
 const OPENINGS_SHEET_ID     = '17FfyO8rpIe9OoRW80KJ_q0-zDXU7T79hfy68vMS6EW4';
 const TOOLS_EVENTS_SHEET_ID = '1wiH0L-UVuAURJO5VeMKwvMy9gWdsjqPel5r9zdNMTVs';
+const THESES_SHEET_ID       = '1rQbxBVtWV5pTxGHQc1rCZN_W6nDkZeW90mES8DL1Ups'; // keep in sync with assets/script.js section 13; blank = skip
 const BIB_COLUMN_NAME       = 'BIB Entry';
 const DEFAULT_APPLY_MAIL    = 'mtmo@mmmi.sdu.dk';
 
@@ -281,6 +282,58 @@ function renderTeGrid (items, category) {
   return items.map(teCardHtml).join('');
 }
 
+/* ── Theses (mirrors section 13) ─────────────────────────────── */
+
+const LEVEL_LABELS = { bachelor: 'Bachelor', master: 'Master', phd: 'PhD' };
+
+function normalizeLevel (raw) {
+  const l = (raw || '').trim().toLowerCase().replace(/[.\s]/g, '');
+  if (l === 'bachelor' || l === 'bsc' || l === 'ba' || l === 'bachelors') return 'bachelor';
+  if (l === 'master' || l === 'msc' || l === 'ma' || l === 'masters' || l === 'kandidat') return 'master';
+  if (l === 'phd') return 'phd';
+  return null;
+}
+
+function renderTheses (rows) {
+  const theses = rows
+      .map(row => ({
+        title: (row.title || '').trim(),
+        student: (row.student || '').trim(),
+        supervisor: (row.supervisor || '').trim(),
+        level: normalizeLevel(row.level),
+        year: (row.year || '').trim(),
+        link: (row.link || '').trim()
+      }))
+      .filter(t => t.title && t.student)
+      .sort((a, b) => (parseInt(b.year, 10) || 0) - (parseInt(a.year, 10) || 0) || a.title.localeCompare(b.title));
+
+  if (theses.length === 0) {
+    return `
+        <div class="pub-empty" role="status">
+          <p>No theses listed yet.</p>
+        </div>`;
+  }
+
+  return theses.map(t => {
+    const titleHtml = t.link
+        ? `<a href="${escapeHtml(t.link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.title)}</a>`
+        : escapeHtml(t.title);
+    return `
+        <div class="pub-item" role="listitem">
+          <div class="pub-header">
+            ${t.level ? `<span class="pub-type-badge ${t.level}">${LEVEL_LABELS[t.level]}</span>` : ''}
+            <div class="pub-title">${titleHtml}</div>
+          </div>
+          <div class="pub-authors">${escapeHtml(t.student)}</div>
+          ${t.supervisor ? `<div class="pub-venue">Supervisor: ${escapeHtml(t.supervisor)}</div>` : ''}
+          ${(t.year || t.link) ? `<div class="pub-footer">
+            ${t.year ? `<span class="pub-year">${escapeHtml(t.year)}</span>` : ''}
+            ${t.link ? `<div class="pub-links"><a class="pub-link" href="${escapeHtml(t.link)}" target="_blank" rel="noopener noreferrer">Link</a></div>` : ''}
+          </div>` : ''}
+        </div>`;
+  }).join('');
+}
+
 /* ── file I/O: replace content between SSR markers ───────────── */
 
 async function replaceBetweenMarkers (relPath, markerId, innerHtml) {
@@ -317,6 +370,16 @@ async function main () {
     await replaceBetweenMarkers('publications.html', 'pub-list', renderPublications(pubs));
   } catch (err) {
     console.error('Publications build failed, leaving existing content as-is:', err.message);
+  }
+
+  // Theses
+  if (THESES_SHEET_ID) {
+    try {
+      const csvText = await fetchText(csvUrl(THESES_SHEET_ID));
+      await replaceBetweenMarkers('publications.html', 'thesis-list', renderTheses(csvToObjects(csvText)));
+    } catch (err) {
+      console.error('Theses build failed, leaving existing content as-is:', err.message);
+    }
   }
 
   // Openings

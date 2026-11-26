@@ -227,6 +227,11 @@ const publicationsData = [];
     });
   });
 
+  // Tab count: start from the pre-rendered snapshot, then update
+  // once the live sheet has loaded.
+  const countEl = document.getElementById('count-papers');
+  if (countEl) countEl.textContent = list.querySelectorAll('.pub-item').length || '';
+
   // Show a loading state while the publications sheet is being fetched
   list.innerHTML = '<div class="pub-empty" role="status"><p>Loading publications…</p></div>';
 
@@ -320,6 +325,7 @@ const publicationsData = [];
         const bibText = bibEntriesFromCsv(csvText);
         const parsed  = parseBibtex(bibText);
         currentData   = parsed.sort((a, b) => b.year - a.year);
+        if (countEl) countEl.textContent = currentData.length;
         applyFilter(currentFilter);
       })
       .catch(err => {
@@ -654,4 +660,178 @@ function escapeHtml (str) {
           if (grid && !grid.querySelector('.te-card')) grid.innerHTML = msg;
         });
       });
+})();
+
+/* ── 13. THESES AUTO-LOAD FROM GOOGLE SHEET ───────────────
+   Fetches a shared Google Sheet (published as CSV), the sole
+   source for the Theses section on the Publications page. One
+   row per thesis.
+
+   To add/remove/edit a thesis: edit the Google Sheet only. The
+   sheet must stay shared as "Anyone with the link: Viewer" so
+   this CSV export endpoint stays readable without a login/API key.
+
+   Expected columns (header row, any order). Only Title and
+   Student are required; a row missing either is skipped:
+     Title
+     Student       e.g. "Jane Doe" (several names: "Jane Doe, John Roe")
+     Supervisor    optional, e.g. "Mahyar T. Moghaddam"
+     Level         optional: "Bachelor" | "Master" | "PhD" (also
+                   accepts BSc / MSc / Ph.D.). Drives the badge and
+                   the filter buttons; anything else shows no badge
+                   and only appears under "All".
+     Year          optional, e.g. "2026". Newest first.
+     Link          optional URL to the PDF or repository entry.
+
+   Keep THESES_SHEET_ID in sync with scripts/build-content.mjs.
+   While it is blank, the section just shows "No theses listed yet."
+   ─────────────────────────────────────────────────────────── */
+(function () {
+  const list = document.getElementById('thesis-list');
+  if (!list) return;
+
+  const THESES_SHEET_ID = '1rQbxBVtWV5pTxGHQc1rCZN_W6nDkZeW90mES8DL1Ups';
+  const THESES_CSV_URL  = `https://docs.google.com/spreadsheets/d/${THESES_SHEET_ID}/gviz/tq?tqx=out:csv`;
+
+  const LEVEL_LABELS = {
+    bachelor: { en: 'Bachelor', da: 'Bachelor' },
+    master:   { en: 'Master',   da: 'Kandidat' },
+    phd:      { en: 'PhD',      da: 'Ph.d.' }
+  };
+
+  let theses = [];
+  let currentFilter = 'all';
+
+  const countEl = document.getElementById('count-theses');
+  const setCount = n => { if (countEl) countEl.textContent = n; };
+  setCount(list.querySelectorAll('.pub-item').length);
+
+  const currentLang = () => (document.documentElement.lang === 'da' ? 'da' : 'en');
+
+  function normalizeLevel (raw) {
+    const l = (raw || '').trim().toLowerCase().replace(/[.\s]/g, '');
+    if (l === 'bachelor' || l === 'bsc' || l === 'ba' || l === 'bachelors') return 'bachelor';
+    if (l === 'master' || l === 'msc' || l === 'ma' || l === 'masters' || l === 'kandidat') return 'master';
+    if (l === 'phd') return 'phd';
+    return null;
+  }
+
+  function emptyHtml () {
+    return `
+      <div class="pub-empty" role="status">
+        <p data-en="No theses listed yet." data-da="Ingen afhandlinger endnu.">${currentLang() === 'da' ? 'Ingen afhandlinger endnu.' : 'No theses listed yet.'}</p>
+      </div>`;
+  }
+
+  function thesisHtml (t) {
+    const lang = currentLang();
+    const titleHtml = t.link
+        ? `<a href="${escapeHtml(t.link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.title)}</a>`
+        : escapeHtml(t.title);
+    const badge = t.level
+        ? `<span class="pub-type-badge ${t.level}" data-en="${LEVEL_LABELS[t.level].en}" data-da="${LEVEL_LABELS[t.level].da}">${LEVEL_LABELS[t.level][lang]}</span>`
+        : '';
+    const supervisor = t.supervisor
+        ? `<div class="pub-venue"><span data-en="Supervisor" data-da="Vejleder">${lang === 'da' ? 'Vejleder' : 'Supervisor'}</span>: ${escapeHtml(t.supervisor)}</div>`
+        : '';
+    const footer = (t.year || t.link)
+        ? `<div class="pub-footer">
+            ${t.year ? `<span class="pub-year">${escapeHtml(t.year)}</span>` : ''}
+            ${t.link ? `<div class="pub-links"><a class="pub-link" href="${escapeHtml(t.link)}" target="_blank" rel="noopener noreferrer">Link</a></div>` : ''}
+          </div>`
+        : '';
+
+    return `
+      <div class="pub-item" role="listitem">
+        <div class="pub-header">
+          ${badge}
+          <div class="pub-title">${titleHtml}</div>
+        </div>
+        <div class="pub-authors">${escapeHtml(t.student)}</div>
+        ${supervisor}
+        ${footer}
+      </div>`;
+  }
+
+  function applyFilter (filter) {
+    currentFilter = filter;
+    const shown = filter === 'all' ? theses : theses.filter(t => t.level === filter);
+    list.innerHTML = shown.length ? shown.map(thesisHtml).join('') : emptyHtml();
+  }
+
+  document.querySelectorAll('.thesis-filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.thesis-filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      applyFilter(btn.dataset.filter);
+    });
+  });
+
+  if (!THESES_SHEET_ID) { setCount(0); applyFilter(currentFilter); return; }
+
+  fetch(THESES_CSV_URL)
+      .then(res => { if (!res.ok) throw new Error(`HTTP ${res.status}`); return res.text(); })
+      .then(csvText => {
+        theses = csvToObjects(csvText)
+            .map(row => ({
+              title:      (row.title || '').trim(),
+              student:    (row.student || '').trim(),
+              supervisor: (row.supervisor || '').trim(),
+              level:      normalizeLevel(row.level),
+              year:       (row.year || '').trim(),
+              link:       (row.link || '').trim()
+            }))
+            .filter(t => t.title && t.student)
+            .sort((a, b) => (parseInt(b.year, 10) || 0) - (parseInt(a.year, 10) || 0) || a.title.localeCompare(b.title));
+        setCount(theses.length);
+        applyFilter(currentFilter);
+      })
+      .catch(err => {
+        console.warn('DECO Lab: could not load theses from the Google Sheet:', err.message);
+        // Keep any pre-rendered theses (scripts/build-content.mjs) on screen.
+        if (list.querySelector('.pub-item')) return;
+        list.innerHTML = emptyHtml();
+      });
+})();
+
+
+/* ── 14. PAPERS / THESES TABS (Publications page) ─────────
+   Shows one panel at a time. "#theses" in the URL (or a link to
+   publications.html#theses) opens the Theses tab directly, and
+   switching tabs keeps the URL in sync so it can be shared.
+   ─────────────────────────────────────────────────────────── */
+(function () {
+  const tabs = Array.from(document.querySelectorAll('.output-tab'));
+  if (tabs.length === 0) return;
+
+  const panelOf = tab => document.getElementById(tab.getAttribute('aria-controls'));
+
+  function select (name, updateUrl) {
+    tabs.forEach(tab => {
+      const on = tab.dataset.tab === name;
+      tab.classList.toggle('active', on);
+      tab.setAttribute('aria-selected', String(on));
+      tab.tabIndex = on ? 0 : -1;
+      panelOf(tab).hidden = !on;
+    });
+    if (updateUrl) {
+      const url = name === 'theses' ? '#theses' : location.pathname + location.search;
+      history.replaceState(null, '', url);
+    }
+  }
+
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => select(tab.dataset.tab, true));
+    // Arrow keys move between tabs (standard tablist behaviour).
+    tab.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+      next.focus();
+      select(next.dataset.tab, true);
+    });
+  });
+
+  const fromHash = () => select(location.hash === '#theses' ? 'theses' : 'papers', false);
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
 })();

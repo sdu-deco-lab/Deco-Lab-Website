@@ -8,7 +8,7 @@ DECO Lab works on topics including: AI-enabled systems engineering, LLM/SLM inte
 
 - [About](https://decolab.dk/): Lab overview, mission, and research areas.
 - [Team](https://decolab.dk/team.html): Researchers, their roles, and research focus; also lists external collaborators.
-- [Publications](https://decolab.dk/publications.html): Peer-reviewed papers and preprints authored by lab members.
+- [Publications](https://decolab.dk/publications.html): Peer-reviewed papers and preprints authored by lab members, plus bachelor, master, and PhD theses by students in the lab.
 - [Tools & Events](https://decolab.dk/tools-events.html): Software tools released by the lab, plus workshops and summer schools it organizes.
 - [Openings](https://decolab.dk/openings.html): Current open positions (PhD, postdoc, research assistant, etc.).
 - [Contact](https://decolab.dk/contact.html): How to reach the lab.
