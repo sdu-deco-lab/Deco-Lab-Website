@@ -144,81 +144,75 @@ function closeMobileNav () {
 })();
 
 
-/* ── 7. PUBLICATIONS DATA ────────────────────────────────────
-   HOW TO ADD / REMOVE A PUBLICATION MANUALLY:
-     Copy one object in the array, fill in the fields, save.
-     Supported types: 'conference' | 'journal' | 'workshop' | 'preprint'
-     Optional fields: doi, url, pdf — remove if not available.
+/* ── 7–9. PAPERS (Publications page) ──────────────────────
+   Papers come from SDU's Pure API plus a Google Sheet of BibTeX
+   entries (for papers not yet in Pure). scripts/build-content.mjs
+   merges them daily (Pure wins on duplicates) and writes the
+   papers/ folder. publications.html loads papers/index.js (sets
+   window.DECO_PAPERS) before this file; this section renders that
+   list and filters it by type:
+   'conference' | 'journal' | 'preprint'.
+
+   To add a paper: register it in Pure, or add its BibTeX to the
+   sheet. It appears after the next build (daily, or a manual run
+   of the workflow).
    ─────────────────────────────────────────────────────────── */
-const publicationsData = [];
-
-
-/* ── 8. RENDER PUBLICATIONS ──────────────────────────────── */
 (function () {
   const list = document.getElementById('pub-list');
   if (!list) return;
 
+  const TYPE_LABELS = {
+    conference: { en: 'Conference', da: 'Konference' },
+    journal:    { en: 'Journal',    da: 'Tidsskrift' },
+    preprint:   { en: 'Preprint',   da: 'Preprint' }
+  };
+
+  const countEl = document.getElementById('count-papers');
+  const currentLang = () => (document.documentElement.lang === 'da' ? 'da' : 'en');
+
+  let papers = [];
   let currentFilter = 'all';
-  let currentData   = [...publicationsData];
 
-  // Sort newest-first
-  currentData.sort((a, b) => b.year - a.year);
+  function message (en, da) {
+    return `
+      <div class="pub-empty" role="status">
+        <p data-en="${escapeHtml(en)}" data-da="${escapeHtml(da)}">${escapeHtml(currentLang() === 'da' ? da : en)}</p>
+      </div>`;
+  }
 
-  function renderPublications (data) {
-    list.innerHTML = '';
+  function paperHtml (p) {
+    const label = TYPE_LABELS[p.type] || TYPE_LABELS.conference;
+    const titleHtml = p.url
+        ? `<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.title)}</a>`
+        : escapeHtml(p.title);
+    const linksHtml = [
+      p.doi ? `<a class="pub-link" href="https://doi.org/${escapeHtml(p.doi)}" target="_blank" rel="noopener noreferrer">DOI</a>` : '',
+      p.url ? `<a class="pub-link" href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">Link</a>` : ''
+    ].filter(Boolean).join('');
 
-    if (data.length === 0) {
-      list.innerHTML = `
-        <div class="pub-empty" role="status">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="48" height="48" aria-hidden="true">
-            <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-          </svg>
-          <p>No publications in this category yet.</p>
-        </div>`;
-      return;
-    }
-
-    data.forEach(pub => {
-      const item = document.createElement('div');
-      item.className = 'pub-item';
-      item.setAttribute('role', 'listitem');
-
-      const typeLabel = pub.type.charAt(0).toUpperCase() + pub.type.slice(1);
-      const titleHtml = pub.url
-          ? `<a href="${pub.url}" target="_blank" rel="noopener noreferrer">${escapeHtml(pub.title)}</a>`
-          : escapeHtml(pub.title);
-
-      const linksHtml = [
-        pub.doi  ? `<a class="pub-link" href="https://doi.org/${pub.doi}" target="_blank" rel="noopener noreferrer">DOI</a>` : '',
-        pub.url  ? `<a class="pub-link" href="${pub.url}"  target="_blank" rel="noopener noreferrer">Link</a>` : '',
-        pub.pdf  ? `<a class="pub-link" href="${pub.pdf}"  target="_blank" rel="noopener noreferrer">PDF</a>` : ''
-      ].filter(Boolean).join('');
-
-      item.innerHTML = `
+    return `
+      <div class="pub-item" role="listitem" data-type="${escapeHtml(p.type)}">
         <div class="pub-header">
-          <span class="pub-type-badge ${pub.type}">${typeLabel}</span>
+          <span class="pub-type-badge ${escapeHtml(p.type)}" data-en="${label.en}" data-da="${label.da}">${label[currentLang()]}</span>
           <div class="pub-title">${titleHtml}</div>
         </div>
-        <div class="pub-authors">${escapeHtml(pub.authors)}</div>
-        <div class="pub-venue">${escapeHtml(pub.venue)}</div>
+        ${p.authors ? `<div class="pub-authors">${escapeHtml(p.authors)}</div>` : ''}
+        ${p.venue ? `<div class="pub-venue">${escapeHtml(p.venue)}</div>` : ''}
         <div class="pub-footer">
-          <span class="pub-year">${pub.year}</span>
+          ${p.year ? `<span class="pub-year">${escapeHtml(p.year)}</span>` : ''}
           ${linksHtml ? `<div class="pub-links">${linksHtml}</div>` : ''}
-        </div>`;
-
-      list.appendChild(item);
-    });
+        </div>
+      </div>`;
   }
 
   function applyFilter (filter) {
     currentFilter = filter;
-    const filtered = filter === 'all'
-        ? currentData
-        : currentData.filter(p => p.type === filter);
-    renderPublications(filtered);
+    const shown = filter === 'all' ? papers : papers.filter(p => p.type === filter);
+    list.innerHTML = shown.length
+        ? shown.map(paperHtml).join('')
+        : message('No publications in this category yet.', 'Ingen publikationer i denne kategori endnu.');
   }
 
-  // Filter buttons
   document.querySelectorAll('.pub-filter-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.pub-filter-btn').forEach(b => b.classList.remove('active'));
@@ -227,122 +221,16 @@ const publicationsData = [];
     });
   });
 
-  // Tab count: start from the pre-rendered snapshot, then update
-  // once the live sheet has loaded.
-  const countEl = document.getElementById('count-papers');
-  if (countEl) countEl.textContent = list.querySelectorAll('.pub-item').length || '';
-
-  // Show a loading state while the publications sheet is being fetched
-  list.innerHTML = '<div class="pub-empty" role="status"><p>Loading publications…</p></div>';
-
-
-  /* ── 9. BIBTEX AUTO-LOAD FROM GOOGLE SHEET ────────────────
-     Fetches a shared Google Sheet (published as CSV) — the sole
-     source of publications. The sheet has one column, "BIB Entry",
-     holding one full BibTeX entry per row.
-
-     To add/remove publications: edit the Google Sheet only. The
-     sheet must stay shared as "Anyone with the link — Viewer" so
-     this CSV export endpoint stays readable without a login/API key.
-
-     Sheet: https://docs.google.com/spreadsheets/d/1cxf-A2i6YgPBAwZ9L_K7ES4rKDCvmp8ckpk28g_pDec/edit
-     ─────────────────────────────────────────────────────── */
-  const SHEET_ID  = '1cxf-A2i6YgPBAwZ9L_K7ES4rKDCvmp8ckpk28g_pDec';
-  const SHEET_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv`;
-  const BIB_COLUMN_NAME = 'BIB Entry';
-
-  // Extracts the BIB Entry column from the sheet's CSV and joins every
-  // row's BibTeX entry into one blob, so the existing BibTeX parser
-  // below can run over it unchanged (it already matches multiple
-  // "@type{...}" blocks in a single string).
-  function bibEntriesFromCsv (csvText) {
-    const rows = parseCsv(csvText);
-    if (rows.length === 0) return '';
-
-    const header = rows[0].map(h => h.trim().toLowerCase());
-    const col    = header.indexOf(BIB_COLUMN_NAME.toLowerCase());
-    if (col === -1) return '';
-
-    return rows.slice(1)
-        .map(r => (r[col] || '').trim())
-        .filter(Boolean)
-        .join('\n');
+  if (!Array.isArray(window.DECO_PAPERS)) {
+    console.warn('DECO Lab: papers/index.js did not load (window.DECO_PAPERS is missing).');
+    list.innerHTML = message('Could not load the publications.', 'Kunne ikke indlæse publikationerne.')
+        + '<p class="pub-empty"><a href="papers/">See the full list of papers</a></p>';
+    return;
   }
-
-  function parseBibtex (text) {
-    const entries = [];
-    const entryRx = /@(\w+)\s*\{([^,]+),([^@]*)\}/gs;
-    let match;
-
-    while ((match = entryRx.exec(text)) !== null) {
-      const entryType = match[1].toLowerCase();
-      const fields    = match[3];
-
-      const get = key => {
-        // \b avoids e.g. "title" matching inside "booktitle". The
-        // capture group also tolerates one level of nested braces
-        // (e.g. author = {Marco {De Luca}}) and backslash-escaped
-        // braces (\{De Luca\}) — both common ways BibTeX protects
-        // compound names — instead of truncating at the first "}".
-        const rx = new RegExp('\\b' + key + String.raw`\s*=\s*[{"]((?:\{[^{}]*\}|\\.|[^}"\\])*)[}"]`, 'i');
-        const m  = rx.exec(fields);
-        if (!m) return '';
-        return m[1]
-            .replace(/\\([{}])/g, '$1')  // unescape \{ \}
-            .replace(/[{}]/g, '')         // drop remaining protective braces
-            .trim()
-            .replace(/\s+/g, ' ');
-      };
-
-      const typeMap = {
-        article:       'journal',
-        inproceedings: 'conference',
-        proceedings:   'conference',
-        workshop:      'workshop',
-        misc:          'preprint',
-        techreport:    'preprint',
-        unpublished:   'preprint'
-      };
-
-      entries.push({
-        title:   get('title')  || '(No title)',
-        authors: get('author') || get('authors') || '',
-        venue:   get('booktitle') || get('journal') || get('howpublished') || '',
-        year:    parseInt(get('year'), 10) || new Date().getFullYear(),
-        type:    typeMap[entryType] || 'conference',
-        doi:     get('doi'),
-        url:     get('url'),
-        pdf:     get('pdf')
-      });
-    }
-    return entries;
-  }
-
-  // Fetch the Google Sheet (as CSV) — replaces currentData entirely
-  fetch(SHEET_CSV_URL)
-      .then(res => { if (!res.ok) throw new Error(`HTTP ${res.status}`); return res.text(); })
-      .then(csvText => {
-        const bibText = bibEntriesFromCsv(csvText);
-        const parsed  = parseBibtex(bibText);
-        currentData   = parsed.sort((a, b) => b.year - a.year);
-        if (countEl) countEl.textContent = currentData.length;
-        applyFilter(currentFilter);
-      })
-      .catch(err => {
-        console.warn('DECO Lab: could not load publications from the Google Sheet —', err.message);
-        // If the page already has pre-rendered publications baked in (see
-        // scripts/build-content.mjs), keep showing those rather than
-        // replacing good content with an error message.
-        if (list.querySelector('.pub-item')) return;
-        list.innerHTML = `
-          <div class="pub-empty" role="status">
-            <p>Could not load publications from the shared Google Sheet — ${err.message}.<br>
-            Make sure the sheet is shared as "Anyone with the link — Viewer" and still has a
-            "${BIB_COLUMN_NAME}" column.</p>
-          </div>`;
-      });
+  papers = window.DECO_PAPERS;
+  if (countEl) countEl.textContent = papers.length || '';
+  applyFilter(currentFilter);
 })();
-
 
 /* ── 10. UTILITY ─────────────────────────────────────────── */
 
@@ -683,8 +571,7 @@ function escapeHtml (str) {
      Year          optional, e.g. "2026". Newest first.
      Link          optional URL to the PDF or repository entry.
 
-   Keep THESES_SHEET_ID in sync with scripts/build-content.mjs.
-   While it is blank, the section just shows "No theses listed yet."
+   While THESES_SHEET_ID is blank, the section just shows "No theses listed yet."
    ─────────────────────────────────────────────────────────── */
 (function () {
   const list = document.getElementById('thesis-list');
@@ -704,7 +591,6 @@ function escapeHtml (str) {
 
   const countEl = document.getElementById('count-theses');
   const setCount = n => { if (countEl) countEl.textContent = n; };
-  setCount(list.querySelectorAll('.pub-item').length);
 
   const currentLang = () => (document.documentElement.lang === 'da' ? 'da' : 'en');
 
@@ -788,8 +674,6 @@ function escapeHtml (str) {
       })
       .catch(err => {
         console.warn('DECO Lab: could not load theses from the Google Sheet:', err.message);
-        // Keep any pre-rendered theses (scripts/build-content.mjs) on screen.
-        if (list.querySelector('.pub-item')) return;
         list.innerHTML = emptyHtml();
       });
 })();

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Global Building Occupant Behavior Database – DECO Lab · SDU</title>
+  <meta name="description" content="Journal by Bing Dong, Yapan Liu, Wei Mu, Zixin Jiang, Pratik Pandey, Tianzhen Hong, Bjarne Olesen, Thomas Lawrence, Zheng O’Neil, Clinton Andrews, Elie Azar, Karol Bandurski, Ronita Bardhan, Mateus Bavaresco, Christiane Berger, Jane Burry, Salvatore Carlucci, Karin Chvatal, Marilena De Simone, Silvia Erba, Nan Gao, Lindsay T. Graham, Camila Grassi, Rishee Jain, Sanjay Kumar, Mikkel Kjærgaard, Sepideh Korsavi, Jared Langevin, Zhengrong Li, Aleksandra Lipczynska, Ardeshir Mahdavi, Jeetika Malik, Max Marschall, Zoltan Nagy, Leticia Neves, William O’Brien, Song Pan, June Young Park, Ilaria Pigliautile, Cristina Piselli, Anna Laura Pisello, Hamed Nabizadeh Rafsanjani, Ricardo Forgiarini Rupp, Flora Salim, Stefano Schiavon, Jens Schwee, Andrew Sonta, Marianne Touchie, Andreas Wagner, Sinead Walsh, Zhe Wang, David M. Webber, Da Yan, Paolo Zangheri, Jingsi Zhang, Xiang Zhou, Xin Zhou. Scientific Data, 2022. DECO Lab, SDU." />
+  <link rel="canonical" href="https://decolab.dk/papers/2022-a-global-building-occupant-behavior-database.html" />
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:site_name" content="DECO Lab · SDU" />
+  <meta property="og:title" content="A Global Building Occupant Behavior Database – DECO Lab · SDU" />
+  <meta property="og:description" content="Journal by Bing Dong, Yapan Liu, Wei Mu, Zixin Jiang, Pratik Pandey, Tianzhen Hong, Bjarne Olesen, Thomas Lawrence, Zheng O’Neil, Clinton Andrews, Elie Azar, Karol Bandurski, Ronita Bardhan, Mateus Bavaresco, Christiane Berger, Jane Burry, Salvatore Carlucci, Karin Chvatal, Marilena De Simone, Silvia Erba, Nan Gao, Lindsay T. Graham, Camila Grassi, Rishee Jain, Sanjay Kumar, Mikkel Kjærgaard, Sepideh Korsavi, Jared Langevin, Zhengrong Li, Aleksandra Lipczynska, Ardeshir Mahdavi, Jeetika Malik, Max Marschall, Zoltan Nagy, Leticia Neves, William O’Brien, Song Pan, June Young Park, Ilaria Pigliautile, Cristina Piselli, Anna Laura Pisello, Hamed Nabizadeh Rafsanjani, Ricardo Forgiarini Rupp, Flora Salim, Stefano Schiavon, Jens Schwee, Andrew Sonta, Marianne Touchie, Andreas Wagner, Sinead Walsh, Zhe Wang, David M. Webber, Da Yan, Paolo Zangheri, Jingsi Zhang, Xiang Zhou, Xin Zhou. Scientific Data, 2022. DECO Lab, SDU." />
+  <meta property="og:url" content="https://decolab.dk/papers/2022-a-global-building-occupant-behavior-database.html" />
+  <meta name="citation_title" content="A Global Building Occupant Behavior Database" />
+  <meta name="citation_author" content="Bing Dong" />
+  <meta name="citation_author" content="Yapan Liu" />
+  <meta name="citation_author" content="Wei Mu" />
+  <meta name="citation_author" content="Zixin Jiang" />
+  <meta name="citation_author" content="Pratik Pandey" />
+  <meta name="citation_author" content="Tianzhen Hong" />
+  <meta name="citation_author" content="Bjarne Olesen" />
+  <meta name="citation_author" content="Thomas Lawrence" />
+  <meta name="citation_author" content="Zheng O’Neil" />
+  <meta name="citation_author" content="Clinton Andrews" />
+  <meta name="citation_author" content="Elie Azar" />
+  <meta name="citation_author" content="Karol Bandurski" />
+  <meta name="citation_author" content="Ronita Bardhan" />
+  <meta name="citation_author" content="Mateus Bavaresco" />
+  <meta name="citation_author" content="Christiane Berger" />
+  <meta name="citation_author" content="Jane Burry" />
+  <meta name="citation_author" content="Salvatore Carlucci" />
+  <meta name="citation_author" content="Karin Chvatal" />
+  <meta name="citation_author" content="Marilena De Simone" />
+  <meta name="citation_author" content="Silvia Erba" />
+  <meta name="citation_author" content="Nan Gao" />
+  <meta name="citation_author" content="Lindsay T. Graham" />
+  <meta name="citation_author" content="Camila Grassi" />
+  <meta name="citation_author" content="Rishee Jain" />
+  <meta name="citation_author" content="Sanjay Kumar" />
+  <meta name="citation_author" content="Mikkel Kjærgaard" />
+  <meta name="citation_author" content="Sepideh Korsavi" />
+  <meta name="citation_author" content="Jared Langevin" />
+  <meta name="citation_author" content="Zhengrong Li" />
+  <meta name="citation_author" content="Aleksandra Lipczynska" />
+  <meta name="citation_author" content="Ardeshir Mahdavi" />
+  <meta name="citation_author" content="Jeetika Malik" />
+  <meta name="citation_author" content="Max Marschall" />
+  <meta name="citation_author" content="Zoltan Nagy" />
+  <meta name="citation_author" content="Leticia Neves" />
+  <meta name="citation_author" content="William O’Brien" />
+  <meta name="citation_author" content="Song Pan" />
+  <meta name="citation_author" content="June Young Park" />
+  <meta name="citation_author" content="Ilaria Pigliautile" />
+  <meta name="citation_author" content="Cristina Piselli" />
+  <meta name="citation_author" content="Anna Laura Pisello" />
+  <meta name="citation_author" content="Hamed Nabizadeh Rafsanjani" />
+  <meta name="citation_author" content="Ricardo Forgiarini Rupp" />
+  <meta name="citation_author" content="Flora Salim" />
+  <meta name="citation_author" content="Stefano Schiavon" />
+  <meta name="citation_author" content="Jens Schwee" />
+  <meta name="citation_author" content="Andrew Sonta" />
+  <meta name="citation_author" content="Marianne Touchie" />
+  <meta name="citation_author" content="Andreas Wagner" />
+  <meta name="citation_author" content="Sinead Walsh" />
+  <meta name="citation_author" content="Zhe Wang" />
+  <meta name="citation_author" content="David M. Webber" />
+  <meta name="citation_author" content="Da Yan" />
+  <meta name="citation_author" content="Paolo Zangheri" />
+  <meta name="citation_author" content="Jingsi Zhang" />
+  <meta name="citation_author" content="Xiang Zhou" />
+  <meta name="citation_author" content="Xin Zhou" />
+  <meta name="citation_publication_date" content="2022" />
+  <meta name="citation_journal_title" content="Scientific Data" />
+  <meta name="citation_doi" content="10.1038/s41597-022-01475-3" />
+  <meta property="og:type" content="article" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"ScholarlyArticle","headline":"A Global Building Occupant Behavior Database","name":"A Global Building Occupant Behavior Database","author":[{"@type":"Person","name":"Bing Dong"},{"@type":"Person","name":"Yapan Liu"},{"@type":"Person","name":"Wei Mu"},{"@type":"Person","name":"Zixin Jiang"},{"@type":"Person","name":"Pratik Pandey"},{"@type":"Person","name":"Tianzhen Hong"},{"@type":"Person","name":"Bjarne Olesen"},{"@type":"Person","name":"Thomas Lawrence"},{"@type":"Person","name":"Zheng O’Neil"},{"@type":"Person","name":"Clinton Andrews"},{"@type":"Person","name":"Elie Azar"},{"@type":"Person","name":"Karol Bandurski"},{"@type":"Person","name":"Ronita Bardhan"},{"@type":"Person","name":"Mateus Bavaresco"},{"@type":"Person","name":"Christiane Berger"},{"@type":"Person","name":"Jane Burry"},{"@type":"Person","name":"Salvatore Carlucci"},{"@type":"Person","name":"Karin Chvatal"},{"@type":"Person","name":"Marilena De Simone"},{"@type":"Person","name":"Silvia Erba"},{"@type":"Person","name":"Nan Gao"},{"@type":"Person","name":"Lindsay T. Graham"},{"@type":"Person","name":"Camila Grassi"},{"@type":"Person","name":"Rishee Jain"},{"@type":"Person","name":"Sanjay Kumar"},{"@type":"Person","name":"Mikkel Kjærgaard"},{"@type":"Person","name":"Sepideh Korsavi"},{"@type":"Person","name":"Jared Langevin"},{"@type":"Person","name":"Zhengrong Li"},{"@type":"Person","name":"Aleksandra Lipczynska"},{"@type":"Person","name":"Ardeshir Mahdavi"},{"@type":"Person","name":"Jeetika Malik"},{"@type":"Person","name":"Max Marschall"},{"@type":"Person","name":"Zoltan Nagy"},{"@type":"Person","name":"Leticia Neves"},{"@type":"Person","name":"William O’Brien"},{"@type":"Person","name":"Song Pan"},{"@type":"Person","name":"June Young Park"},{"@type":"Person","name":"Ilaria Pigliautile"},{"@type":"Person","name":"Cristina Piselli"},{"@type":"Person","name":"Anna Laura Pisello"},{"@type":"Person","name":"Hamed Nabizadeh Rafsanjani"},{"@type":"Person","name":"Ricardo Forgiarini Rupp"},{"@type":"Person","name":"Flora Salim"},{"@type":"Person","name":"Stefano Schiavon"},{"@type":"Person","name":"Jens Schwee"},{"@type":"Person","name":"Andrew Sonta"},{"@type":"Person","name":"Marianne Touchie"},{"@type":"Person","name":"Andreas Wagner"},{"@type":"Person","name":"Sinead Walsh"},{"@type":"Person","name":"Zhe Wang"},{"@type":"Person","name":"David M. Webber"},{"@type":"Person","name":"Da Yan"},{"@type":"Person","name":"Paolo Zangheri"},{"@type":"Person","name":"Jingsi Zhang"},{"@type":"Person","name":"Xiang Zhou"},{"@type":"Person","name":"Xin Zhou"}],"datePublished":"2022","isPartOf":{"@type":"Periodical","name":"Scientific Data"},"sameAs":"https://doi.org/10.1038/s41597-022-01475-3","url":"https://portal.findresearcher.sdu.dk/da/publications/5f97986f-1fb4-4b98-9df1-a020effa991b"}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Work+Sans:wght@300..700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/style.css" />
+  <script>(function(){var t=null;try{t=localStorage.getItem('deco-theme')}catch(e){}if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)})();</script>
+</head>
+<body data-page="publications">
+<main id="main">
+  <section class="section section-publications">
+    <div class="container">
+      <p><a href="../publications.html">← All publications</a></p>
+      <div class="section-header">
+        <span class="section-label">Journal</span>
+        <h1>A Global Building Occupant Behavior Database</h1>
+      </div>
+      <div class="pub-list" role="list">
+      <div class="pub-item" role="listitem" data-type="journal">
+        <div class="pub-header">
+          <span class="pub-type-badge journal">Journal</span>
+          <div class="pub-title"><a href="https://portal.findresearcher.sdu.dk/da/publications/5f97986f-1fb4-4b98-9df1-a020effa991b">A Global Building Occupant Behavior Database</a></div>
+        </div>
+        <div class="pub-authors">Bing Dong, Yapan Liu, Wei Mu, Zixin Jiang, Pratik Pandey, Tianzhen Hong, Bjarne Olesen, Thomas Lawrence, Zheng O’Neil, Clinton Andrews, Elie Azar, Karol Bandurski, Ronita Bardhan, Mateus Bavaresco, Christiane Berger, Jane Burry, Salvatore Carlucci, Karin Chvatal, Marilena De Simone, Silvia Erba, Nan Gao, Lindsay T. Graham, Camila Grassi, Rishee Jain, Sanjay Kumar, Mikkel Kjærgaard, Sepideh Korsavi, Jared Langevin, Zhengrong Li, Aleksandra Lipczynska, Ardeshir Mahdavi, Jeetika Malik, Max Marschall, Zoltan Nagy, Leticia Neves, William O’Brien, Song Pan, June Young Park, Ilaria Pigliautile, Cristina Piselli, Anna Laura Pisello, Hamed Nabizadeh Rafsanjani, Ricardo Forgiarini Rupp, Flora Salim, Stefano Schiavon, Jens Schwee, Andrew Sonta, Marianne Touchie, Andreas Wagner, Sinead Walsh, Zhe Wang, David M. Webber, Da Yan, Paolo Zangheri, Jingsi Zhang, Xiang Zhou, Xin Zhou</div>
+        <div class="pub-venue">Scientific Data</div>
+        <div class="pub-footer">
+          <span class="pub-year">2022</span>
+          <div class="pub-links"><a class="pub-link" href="https://doi.org/10.1038/s41597-022-01475-3" target="_blank" rel="noopener noreferrer">DOI</a><a class="pub-link" href="https://portal.findresearcher.sdu.dk/da/publications/5f97986f-1fb4-4b98-9df1-a020effa991b" target="_blank" rel="noopener noreferrer">Link</a></div>
+        </div>
+      </div>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

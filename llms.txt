@@ -9,10 +9,11 @@ DECO Lab works on topics including: AI-enabled systems engineering, LLM/SLM inte
 - [About](https://decolab.dk/): Lab overview, mission, and research areas.
 - [Team](https://decolab.dk/team.html): Researchers, their roles, and research focus; also lists external collaborators.
 - [Publications](https://decolab.dk/publications.html): Peer-reviewed papers and preprints authored by lab members, plus bachelor, master, and PhD theses by students in the lab.
+- [All papers](https://decolab.dk/papers/): Static list of every paper, each with its own page (authors, venue, year, DOI). Also available as JSON: [papers/index.json](https://decolab.dk/papers/index.json).
 - [Tools & Events](https://decolab.dk/tools-events.html): Software tools released by the lab, plus workshops and summer schools it organizes.
 - [Openings](https://decolab.dk/openings.html): Current open positions (PhD, postdoc, research assistant, etc.).
 - [Contact](https://decolab.dk/contact.html): How to reach the lab.
 
 ## Notes for AI agents / crawlers
 
-The Publications, Tools & Events, and Openings pages render their lists client-side (JavaScript) from live data sources, so content may not appear in a plain HTML fetch. Team, About, and Contact page content is static HTML and fully present on load.
+The papers on the Publications page are rendered client-side (JavaScript); the same list is available as static HTML at /papers/, with one page per paper. It is generated daily from SDU's research database (Pure) and the lab's own list. The theses on the Publications page are loaded client-side from a live data source. The Tools & Events and Openings lists are refreshed client-side too; a daily static snapshot of them is also included in the HTML. Team, About, and Contact page content is static HTML and fully present on load.

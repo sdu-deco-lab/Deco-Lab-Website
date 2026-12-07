@@ -100,8 +100,7 @@
       </div>
 
       <!-- Papers / Theses tabs. script.js (section 14) switches the
-           panels; "#theses" in the URL opens the Theses tab directly.
-           Both panels stay in the HTML, so crawlers see everything. -->
+           panels; "#theses" in the URL opens the Theses tab directly. -->
       <div class="output-tabs" role="tablist" aria-label="Publications and theses">
         <button class="output-tab active" role="tab" id="tab-papers" aria-controls="panel-papers" aria-selected="true" data-tab="papers">
           <span data-en="Papers" data-da="Artikler">Papers</span>
@@ -120,189 +119,19 @@
         <button class="pub-filter-btn active" data-filter="all"        data-en="All"        data-da="Alle">All</button>
         <button class="pub-filter-btn"         data-filter="conference" data-en="Conference" data-da="Konference">Conference</button>
         <button class="pub-filter-btn"         data-filter="journal"    data-en="Journal"    data-da="Tidsskrift">Journal</button>
-        <button class="pub-filter-btn"         data-filter="workshop"   data-en="Workshop"   data-da="Workshop">Workshop</button>
         <button class="pub-filter-btn"         data-filter="preprint"   data-en="Preprint"   data-da="Preprint">Preprint</button>
       </div>
 
-      <!-- Publication list — rendered by script.js on load, and
-           pre-rendered daily by scripts/build-content.mjs (between
-           the SSR markers below) so crawlers without JS see real
-           content too. -->
-      <div class="pub-list" id="pub-list" role="list" aria-label="Publications list"><!-- SSR:START:pub-list -->
-
-        <div class="pub-item" role="listitem">
-          <div class="pub-header">
-            <span class="pub-type-badge conference">Conference</span>
-            <div class="pub-title">Control Loop Patterns for AI-Enabled Systems: A Systematic Review</div>
-          </div>
-          <div class="pub-authors">Tourchi Moghaddam, Mahyar and Daghero, Francesco and Santilli, Tiziano and Alipour, Mina</div>
-          <div class="pub-venue">Software Architecture</div>
-          <div class="pub-footer">
-            <span class="pub-year">2027</span>
-            
-          </div>
+      <!-- Publication list: rendered by script.js (section 7–9) from
+           papers/index.js, which scripts/build-content.mjs generates
+           daily from SDU's Pure API and the papers Google Sheet.
+           papers/index.html has the same list as static HTML. -->
+      <div class="pub-list" id="pub-list" role="list" aria-label="Publications list">
+        <div class="pub-empty" role="status">
+          <p data-en="Loading publications…" data-da="Indlæser publikationer…">Loading publications…</p>
+          <noscript><p><a href="papers/">See the full list of papers</a></p></noscript>
         </div>
-        <div class="pub-item" role="listitem">
-          <div class="pub-header">
-            <span class="pub-type-badge conference">Conference</span>
-            <div class="pub-title">Persona-as-Configuration: Generative Stakeholder Reporting for Agricultural Floods</div>
-          </div>
-          <div class="pub-authors">Larsen, Oliver Aleksander and Santilli, Tiziano and Daghero, Francesco and Moghaddam, Mahyar T.</div>
-          <div class="pub-venue">Software Architecture. ECSA 2026 Tracks and Workshops</div>
-          <div class="pub-footer">
-            <span class="pub-year">2027</span>
-            
-          </div>
-        </div>
-        <div class="pub-item" role="listitem">
-          <div class="pub-header">
-            <span class="pub-type-badge preprint">Preprint</span>
-            <div class="pub-title"><a href="https://arxiv.org/abs/2604.11206" target="_blank" rel="noopener noreferrer">Designing Adaptive Digital Nudging Systems with LLM-Driven Reasoning</a></div>
-          </div>
-          <div class="pub-authors">Tiziano Santilli and Mina Alipour and Mahyar Tourchi Moghaddam</div>
-          <div class="pub-venue"></div>
-          <div class="pub-footer">
-            <span class="pub-year">2026</span>
-            <div class="pub-links"><a class="pub-link" href="https://arxiv.org/abs/2604.11206" target="_blank" rel="noopener noreferrer">Link</a></div>
-          </div>
-        </div>
-        <div class="pub-item" role="listitem">
-          <div class="pub-header">
-            <span class="pub-type-badge preprint">Preprint</span>
-            <div class="pub-title"><a href="https://arxiv.org/abs/2604.26470" target="_blank" rel="noopener noreferrer">Hierarchical adaptive control for real-time dynamic inference at the edge</a></div>
-          </div>
-          <div class="pub-authors">Francesco Daghero and Mahyar Tourchi Moghaddam and Mikkel Baun Kjærgaard</div>
-          <div class="pub-venue"></div>
-          <div class="pub-footer">
-            <span class="pub-year">2026</span>
-            <div class="pub-links"><a class="pub-link" href="https://arxiv.org/abs/2604.26470" target="_blank" rel="noopener noreferrer">Link</a></div>
-          </div>
-        </div>
-        <div class="pub-item" role="listitem">
-          <div class="pub-header">
-            <span class="pub-type-badge conference">Conference</span>
-            <div class="pub-title">Operationalize Self-Managing Machine Learning Systems with a Generalizable Knowledge-Driven Architecture</div>
-          </div>
-          <div class="pub-authors">Bæk-Petersen, Anders Launer and Moghaddam, Mahyar T. and Hviid, Jakob and Kjærgaard, Mikkel Baun</div>
-          <div class="pub-venue">2026 IEEE 23rd International Conference on Software Architecture Companion (ICSA-C)</div>
-          <div class="pub-footer">
-            <span class="pub-year">2026</span>
-            <div class="pub-links"><a class="pub-link" href="https://doi.org/10.1109/ICSA-C68850.2026.00104" target="_blank" rel="noopener noreferrer">DOI</a></div>
-          </div>
-        </div>
-        <div class="pub-item" role="listitem">
-          <div class="pub-header">
-            <span class="pub-type-badge preprint">Preprint</span>
-            <div class="pub-title"><a href="https://arxiv.org/abs/2610.28702" target="_blank" rel="noopener noreferrer">Multi-agent LLMs on the Cloud-Edge-IoT Continuum: A Systematic Mapping Study on Architectures, Deployment, and Evaluation</a></div>
-          </div>
-          <div class="pub-authors">Mahyar Tourchi Moghaddam and Tiziano Santilli and Leo Wilhelm Lierse and Sebastian Werner and Francesco Daghero</div>
-          <div class="pub-venue"></div>
-          <div class="pub-footer">
-            <span class="pub-year">2026</span>
-            <div class="pub-links"><a class="pub-link" href="https://arxiv.org/abs/2610.28702" target="_blank" rel="noopener noreferrer">Link</a></div>
-          </div>
-        </div>
-        <div class="pub-item" role="listitem">
-          <div class="pub-header">
-            <span class="pub-type-badge conference">Conference</span>
-            <div class="pub-title"><a href="https://doi.org/10.1145/3776574.3831206" target="_blank" rel="noopener noreferrer">Affect-Aware Game Personalization with Reinforcement Learning: How to Improve Players' Engagement, Performance, and Emotions</a></div>
-          </div>
-          <div class="pub-authors">Tourchi Moghaddam, Mahyar and Santilli, Tiziano and Alipour, Mina</div>
-          <div class="pub-venue">Proceedings of the 28th International Conference On Multimodal Interaction</div>
-          <div class="pub-footer">
-            <span class="pub-year">2026</span>
-            <div class="pub-links"><a class="pub-link" href="https://doi.org/10.1145/3776574.3831206" target="_blank" rel="noopener noreferrer">DOI</a><a class="pub-link" href="https://doi.org/10.1145/3776574.3831206" target="_blank" rel="noopener noreferrer">Link</a></div>
-          </div>
-        </div>
-        <div class="pub-item" role="listitem">
-          <div class="pub-header">
-            <span class="pub-type-badge journal">Journal</span>
-            <div class="pub-title"><a href="https://doi.org/10.1145/3816779" target="_blank" rel="noopener noreferrer">Continuous Behavioral Synthesis for Adaptive Health Dashboards: An LLM-Mediated Architecture Integrating Explicit Preference, Spatial Reorganization, and Attention Allocation Signals</a></div>
-          </div>
-          <div class="pub-authors">Santilli, Tiziano and Alipour, Mina and Tourchi Moghaddam, Mahyar</div>
-          <div class="pub-venue">Proc. ACM Hum.-Comput. Interact.</div>
-          <div class="pub-footer">
-            <span class="pub-year">2026</span>
-            <div class="pub-links"><a class="pub-link" href="https://doi.org/10.1145/3816779" target="_blank" rel="noopener noreferrer">DOI</a><a class="pub-link" href="https://doi.org/10.1145/3816779" target="_blank" rel="noopener noreferrer">Link</a></div>
-          </div>
-        </div>
-        <div class="pub-item" role="listitem">
-          <div class="pub-header">
-            <span class="pub-type-badge journal">Journal</span>
-            <div class="pub-title"><a href="https://doi.org/10.1145/3816781" target="_blank" rel="noopener noreferrer">LLM-Assisted Reinforcement Learning for Affective Game Adaptation</a></div>
-          </div>
-          <div class="pub-authors">Tourchi Moghaddam, Mahyar and Santilli, Tiziano and Alipour, Mina</div>
-          <div class="pub-venue">Proc. ACM Hum.-Comput. Interact.</div>
-          <div class="pub-footer">
-            <span class="pub-year">2026</span>
-            <div class="pub-links"><a class="pub-link" href="https://doi.org/10.1145/3816781" target="_blank" rel="noopener noreferrer">DOI</a><a class="pub-link" href="https://doi.org/10.1145/3816781" target="_blank" rel="noopener noreferrer">Link</a></div>
-          </div>
-        </div>
-        <div class="pub-item" role="listitem">
-          <div class="pub-header">
-            <span class="pub-type-badge preprint">Preprint</span>
-            <div class="pub-title"><a href="https://arxiv.org/abs/2606.29520" target="_blank" rel="noopener noreferrer">SAKE: Software Architectural Knowledge Evaluation Benchmark for Large Language Models</a></div>
-          </div>
-          <div class="pub-authors">Tiziano Santilli and Francesco Daghero and Mayhar Tourchi Moghaddam</div>
-          <div class="pub-venue"></div>
-          <div class="pub-footer">
-            <span class="pub-year">2026</span>
-            <div class="pub-links"><a class="pub-link" href="https://arxiv.org/abs/2606.29520" target="_blank" rel="noopener noreferrer">Link</a></div>
-          </div>
-        </div>
-        <div class="pub-item" role="listitem">
-          <div class="pub-header">
-            <span class="pub-type-badge conference">Conference</span>
-            <div class="pub-title">CIAO - Code In Architecture Out - Automated Software Architecture Documentation with Large Language Models</div>
-          </div>
-          <div class="pub-authors">De Luca, Marco and Tiziano Santilli and Domenico Amalfitano and Fasolino, Anna Rita and Patrizio Pelliccione</div>
-          <div class="pub-venue">2026 IEEE 23rd International Conference on Software Architecture (ICSA)</div>
-          <div class="pub-footer">
-            <span class="pub-year">2026</span>
-            <div class="pub-links"><a class="pub-link" href="https://doi.org/10.1109/ICSA66085.2026.00026" target="_blank" rel="noopener noreferrer">DOI</a></div>
-          </div>
-        </div>
-        <div class="pub-item" role="listitem">
-          <div class="pub-header">
-            <span class="pub-type-badge journal">Journal</span>
-            <div class="pub-title"><a href="https://www.sciencedirect.com/science/article/pii/S0950584926001199" target="_blank" rel="noopener noreferrer">A decontextualized LLM-based safeguard technique for automated jailbreak mitigation</a></div>
-          </div>
-          <div class="pub-authors">Tiziano Santilli and Marco De Luca and Domenico Amalfitano and Anna Rita Fasolino and Patrizio Pelliccione</div>
-          <div class="pub-venue">Information and Software Technology</div>
-          <div class="pub-footer">
-            <span class="pub-year">2026</span>
-            <div class="pub-links"><a class="pub-link" href="https://doi.org/https://doi.org/10.1016/j.infsof.2026.108130" target="_blank" rel="noopener noreferrer">DOI</a><a class="pub-link" href="https://www.sciencedirect.com/science/article/pii/S0950584926001199" target="_blank" rel="noopener noreferrer">Link</a></div>
-          </div>
-        </div>
-        <div class="pub-item" role="listitem">
-          <div class="pub-header">
-            <span class="pub-type-badge conference">Conference</span>
-            <div class="pub-title">Survey on Operational Metrics for Reliable Machine Learning Systems</div>
-          </div>
-          <div class="pub-authors">Bæk-Petersen, Anders Launer</div>
-          <div class="pub-venue">2025 IEEE 22nd International Conference on Software Architecture Companion (ICSA-C)</div>
-          <div class="pub-footer">
-            <span class="pub-year">2025</span>
-            <div class="pub-links"><a class="pub-link" href="https://doi.org/10.1109/ICSA-C65153.2025.00026" target="_blank" rel="noopener noreferrer">DOI</a></div>
-          </div>
-        </div>
-        <div class="pub-item" role="listitem">
-          <div class="pub-header">
-            <span class="pub-type-badge conference">Conference</span>
-            <div class="pub-title">AI Pipelines: A Scalable Architecture for Dynamic Data Processing</div>
-          </div>
-          <div class="pub-authors">Hviid, Jakob and Bæk-Petersen, Anders Launer and Kolvig-Raun, Emil Stubbe and Marín-Vega, Juan</div>
-          <div class="pub-venue">2025 IEEE 22nd International Conference on Software Architecture Companion (ICSA-C)</div>
-          <div class="pub-footer">
-            <span class="pub-year">2025</span>
-            <div class="pub-links"><a class="pub-link" href="https://doi.org/10.1109/ICSA-C65153.2025.00020" target="_blank" rel="noopener noreferrer">DOI</a></div>
-          </div>
-        </div>
-        <!-- SSR:END:pub-list --></div>
-      <noscript>
-        <p>This list loads with JavaScript. Please enable JavaScript, or contact
-          <a href="mailto:mtmo@mmmi.sdu.dk">mtmo@mmmi.sdu.dk</a> for a list of our publications.</p>
-      </noscript>
+      </div>
       </div>
 
       <!-- ── THESES panel ── -->
@@ -318,14 +147,12 @@
       </div>
 
       <!-- Thesis list: rendered by script.js (section 13) from a
-           shared Google Sheet, and pre-rendered daily by
-           scripts/build-content.mjs between the SSR markers below. -->
-      <div class="pub-list" id="thesis-list" role="list" aria-label="Theses list"><!-- SSR:START:thesis-list -->
-
+           shared Google Sheet. -->
+      <div class="pub-list" id="thesis-list" role="list" aria-label="Theses list">
         <div class="pub-empty" role="status">
-          <p>No theses listed yet.</p>
+          <p data-en="Loading theses…" data-da="Indlæser afhandlinger…">Loading theses…</p>
         </div>
-        <!-- SSR:END:thesis-list --></div>
+      </div>
       </div>
     </div>
   </section>
@@ -347,6 +174,7 @@
 </footer>
 
 <script>document.getElementById('footer-year').textContent = new Date().getFullYear();</script>
+<script src="./papers/index.js" defer></script>
 <script src="./assets/script.js" defer></script>
 </body>
 </html>

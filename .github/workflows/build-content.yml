@@ -1,10 +1,16 @@
 name: Rebuild pre-rendered content
 
-# Fetches the Publications / Openings / Tools & Events Google Sheets
-# and bakes their current content as static HTML into the relevant
-# pages (see scripts/build-content.mjs), so SEO/GEO crawlers that
-# don't run JavaScript still see real content. Runs on its own daily
-# schedule only — a push to the repo does not trigger this.
+# Builds the site's data-driven content (see scripts/build-content.mjs):
+#   - papers/ folder: one page per paper + index.json (which
+#     publications.html loads), from SDU's Pure API and the papers
+#     Google Sheet, de-duplicated with Pure preferred.
+#   - Openings / Tools & Events: static snapshots from Google Sheets
+#     baked into their pages.
+# Runs on its own daily schedule only; a push to the repo does not
+# trigger this. Use "Run workflow" in the Actions tab to rebuild now.
+#
+# Required repository secrets (Settings → Secrets and variables →
+# Actions): PURE_API_HOST, PURE_API_KEY, PURE_RESEARCHER_UUIDS.
 
 on:
   schedule:
@@ -22,15 +28,35 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
-      - name: Build pre-rendered content from Google Sheets
+      - name: Build pre-rendered content (Pure API + Google Sheets)
         run: node scripts/build-content.mjs
+        env:
+          PURE_API_HOST: ${{ secrets.PURE_API_HOST }}
+          PURE_API_KEY: ${{ secrets.PURE_API_KEY }}
+          PURE_RESEARCHER_UUIDS: ${{ secrets.PURE_RESEARCHER_UUIDS }}
 
+      # Every contributor (name, kind, Pure UUID) on the fetched papers,
+      # for finding UUIDs to add to PURE_RESEARCHER_UUIDS. Download it
+      # from the run's summary page; it is not committed or published.
+      - name: Upload Pure contributors list
+        if: success() || failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pure-contributors
+          path: pure-contributors.txt
+          if-no-files-found: ignore
+          retention-days: 30
+
+      # Runs even if the build step failed (e.g. Pure was down), so the
+      # sections that did build still get committed. The failed step
+      # still marks the run red, so a broken Pure setup gets noticed.
       - name: Commit changes, if any
+        if: success() || failure()
         run: |
           git config user.name "deco-lab-bot"
           git config user.email "actions@github.com"
-          git add publications.html openings.html tools-events.html
-          git diff --cached --quiet || git commit -m "chore: refresh pre-rendered content from Google Sheets"
+          git add papers openings.html tools-events.html
+          git diff --cached --quiet || git commit -m "chore: refresh pre-rendered content from Pure and Google Sheets"
           git push
