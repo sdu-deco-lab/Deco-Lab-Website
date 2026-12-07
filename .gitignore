@@ -1,1 +1,5 @@
 .idea/
+
+.env
+_site/
+pure-contributors.txt

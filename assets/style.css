@@ -720,11 +720,9 @@ code { font-family: 'Menlo', 'Monaco', monospace; font-size: 0.875em;
 }
 .pub-type-badge.conference { background: var(--color-accent-tint); color: var(--color-accent); }
 .pub-type-badge.journal    { background: #e8f5e9; color: #2d7a3a; }
-.pub-type-badge.workshop   { background: #fff3e0; color: #b45309; }
 .pub-type-badge.preprint   { background: #f3e8ff; color: #7c3aed; }
 
 [data-theme="dark"] .pub-type-badge.journal  { background: #1a3a1f; color: #4ade80; }
-[data-theme="dark"] .pub-type-badge.workshop { background: #2d1f00; color: #fdba74; }
 [data-theme="dark"] .pub-type-badge.preprint { background: #1e1030; color: #c084fc; }
 
 .pub-title {

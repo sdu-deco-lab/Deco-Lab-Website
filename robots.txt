@@ -40,3 +40,4 @@ User-agent: Bytespider
 Allow: /
 
 Sitemap: https://decolab.dk/sitemap.xml
+Sitemap: https://decolab.dk/papers/sitemap.xml
